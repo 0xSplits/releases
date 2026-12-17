@@ -16,7 +16,7 @@
 - docker: "specta"
   github: "specta"
   deploy:
-    release: "v0.3.4"
+    release: "v0.3.5"
 
 - docker: "splits-lite"
   github: "splits-lite"
