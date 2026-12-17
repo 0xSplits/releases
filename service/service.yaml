@@ -1,20 +1,20 @@
 - docker: "alloy"
   github: "alloy"
   deploy:
-    release: "v1.12.4-e78220a"
+    auto: true
 
 - docker: "kayron"
   github: "kayron"
   deploy:
-    release: "v0.6.0"
+    auto: true
 
 - docker: "specta"
   github: "specta"
   deploy:
-    release: "v0.3.5"
+    auto: true
 
 - docker: "splits-lite"
   github: "splits-lite"
   deploy:
-    release: "v0.5.1"
+    auto: true
     preview: true

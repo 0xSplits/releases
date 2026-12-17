@@ -1,12 +1,50 @@
 # releases
 
-In this repository we define the versions of our offchain services that are
-running in any given environment. Below some rules of thumb to remember for
-working with releases at Splits.
+This repository lists the offchain services that [Kayron] deploys to each
+environment. The versions themselves come from the service repositories, so you
+do not have to change anything in here in order to deploy.
 
-- branches are environments, except for `production`, there is no production branch
-- `production` is being deployed by creating Git tags, e.g. via Github releases
-- the default branch does always describe the `staging` environment
+## Deploying
+
+Do this in the repository of the service, e.g. `splits-lite` or
+`infrastructure`.
+
+| Environment  | How to deploy             |
+| ------------ | ------------------------- |
+| `testing`    | push to `testing`         |
+| `staging`    | merge into `main`         |
+| `production` | create a Github release   |
+
+- If a service has no `testing` branch, then `testing` runs `main`. Delete the
+  branch in the service repository once you are done testing, otherwise `testing`
+  stays on it.
+- Drafts and pre-releases are not deployed. Release tags must look like `v1.2.3`.
+- Nothing is deployed until the Docker image exists. If a deployment does not
+  start, check the `Docker Push` workflow of the service. That workflow also
+  fails if you push a commit to `testing` that was built before. You can ignore
+  that, because the image already exists.
+
+### Rolling back production
+
+1. Edit an older Github release of the service and select "Set as the latest
+   release". Only the 30 most recent release images are kept.
+2. If the bad deployment is still in progress, cancel the update of the
+   `server-prod` stack in CloudFormation. Nothing else is deployed until it
+   stops.
+
+Creating a new release deploys again. For `kayron` itself, pin the version as
+described below instead. Never go below `v0.6.0`, because older versions do not
+understand `auto`.
+
+### Pinning a version
+
+Replace `auto: true` with e.g. `release: "v0.5.0"` in this repository. Changes
+made in here are deployed as follows.
+
+- `testing` uses the `testing` branch. Do not delete it, because `mcp` is only
+  defined there.
+- `staging` uses the `main` branch
+- `production` uses the latest Github release of this repository
 
 ## Environments
 
@@ -17,14 +55,6 @@ conventions. We can add and remove permanent test environment if need be.
 - `testing` aka `test`: this is the cloud, AWS etc, first line of defense via integration tests etc
 - `staging` aka `stage`: this is the cloud, AWS etc, second line of defense via smoke tests etc
 - `production` aka `prod`: this is the cloud, AWS etc, we live and die by the sword here
-
-### Infrastructure release process
-
-1. To test your infrastructure changes, create a 'testing' branch and update the infrastructure.yaml file to point to the new branch. see [example](https://github.com/0xSplits/releases/pull/50/changes/ca03125a008128e6a61635768d862d910951a9eb).
-2. Once your infrastructure changes are approved and merged, create a new release tag from here: [releases](https://github.com/0xSplits/infrastructure/releases)
-3. Once the release is created, open a PR to update the infrastructure.yaml file to point to the new release. see [example](https://github.com/0xSplits/releases/pull/50).
-4. Once the PR is merged, the staging environment will be updated with the new release.
-5. When you are ready to deploy to production, create a new release tag from here: [releases](https://github.com/0xSplits/releases/releases)
 
 ## Schema
 
@@ -45,10 +75,12 @@ Kayron can find and interpret the desired schema changes.
 - docker: "kayron"
   github: "kayron"
   deploy:
-    release: "v0.1.7"
+    auto: true
 
 - docker: "specta"
   github: "specta"
   deploy:
     release: "v0.1.16"
 ```
+
+[Kayron]: https://github.com/0xSplits/kayron
